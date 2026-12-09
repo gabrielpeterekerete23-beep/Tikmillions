@@ -1,0 +1,610 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator access grant keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "super_admin", "support"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Public-safe user identity record without private PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["customer", "seller", "support", "admin", "super_admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private customer PII isolated from general reads.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "defaultAddressId": { "type": "string", "maxLength": 128 },
+        "preferredCountry": { "type": "string", "maxLength": 8 },
+        "preferredCurrency": { "type": "string", "maxLength": 8 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Customer delivery address supporting Nigerian LGA and international formats.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "lga": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "streetAddress": { "type": "string", "minLength": 3, "maxLength": 240 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "postalCode": { "type": "string", "maxLength": 24 },
+        "deliveryInstructions": { "type": "string", "maxLength": 300 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "fullName", "phone", "countryCode", "state", "city", "streetAddress", "isDefault", "createdAt", "updatedAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Persisted multi-vendor shopping cart line item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "variantSku": { "type": "string", "maxLength": 80 },
+        "variantLabel": { "type": "string", "maxLength": 160 },
+        "quantity": { "type": "integer" },
+        "addedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "productId", "sellerId", "quantity", "addedAt", "updatedAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved wishlist product reference.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "userId", "addedAt"]
+    },
+    "SellerApplication": {
+      "title": "SellerApplication",
+      "description": "Vendor onboarding and KYC application reviewed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "storeSlug": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "storeDescription": { "type": "string", "maxLength": 1000 },
+        "storeCategory": { "type": "string", "maxLength": 80 },
+        "businessAddress": { "type": "string", "maxLength": 240 },
+        "countryCode": { "type": "string", "maxLength": 4 },
+        "state": { "type": "string", "maxLength": 80 },
+        "idType": { "type": "string", "maxLength": 60 },
+        "idNumberLast4": { "type": "string", "maxLength": 10 },
+        "documentUrl": { "type": "string", "maxLength": 500 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "accountNumber": { "type": "string", "maxLength": 24 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected", "suspended"] },
+        "reviewNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "fullName", "email", "phone", "storeName", "storeSlug", "countryCode", "state", "bankName", "accountNumber", "accountName", "status", "createdAt", "updatedAt"]
+    },
+    "Seller": {
+      "title": "Seller",
+      "description": "Approved multi-vendor storefront profile.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "storeName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "countryCode": { "type": "string", "maxLength": 4 },
+        "state": { "type": "string", "maxLength": 80 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "policies": { "type": "string", "maxLength": 1200 },
+        "ratingAverage": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "totalSalesCount": { "type": "integer" },
+        "commissionRateBps": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "storeName", "slug", "status", "commissionRateBps", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Hierarchical product category managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "parentId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "displayOrder", "isActive", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Multi-vendor product listing with variants, integer kobo pricing, and moderation status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sellerSlug": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "sku": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "specifications": { "type": "array" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "priceKobo": { "type": "integer" },
+        "compareAtPriceKobo": { "type": "integer" },
+        "stock": { "type": "integer" },
+        "variants": { "type": "array" },
+        "imageUrls": { "type": "array" },
+        "badge": { "type": "string", "maxLength": 40 },
+        "ratingAverage": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "salesCount": { "type": "integer" },
+        "isFeatured": { "type": "boolean" },
+        "isFlashSale": { "type": "boolean" },
+        "flashSalePriceKobo": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending_review", "active", "rejected", "archived"] },
+        "moderationNote": { "type": "string", "maxLength": 400 },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "lastReviewId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sellerId", "sellerOwnerId", "sellerName", "name", "slug", "sku", "categoryId", "currency", "priceKobo", "stock", "imageUrls", "status", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Parent consolidated customer order across one or more sellers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerEmail": { "type": "string", "maxLength": 200 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "shippingAddress": { "type": "object" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "subtotalKobo": { "type": "integer" },
+        "shippingKobo": { "type": "integer" },
+        "discountKobo": { "type": "integer" },
+        "taxKobo": { "type": "integer" },
+        "totalKobo": { "type": "integer" },
+        "couponCode": { "type": "string", "maxLength": 40 },
+        "paymentProvider": { "type": "string", "enum": ["paystack", "flutterwave"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "overallStatus": { "type": "string", "enum": ["pending_payment", "processing", "partially_shipped", "shipped", "delivered", "cancelled", "refunded"] },
+        "sellerOrderIds": { "type": "array" },
+        "itemCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "customerId", "currency", "subtotalKobo", "shippingKobo", "totalKobo", "paymentProvider", "paymentStatus", "overallStatus", "sellerOrderIds", "createdAt", "updatedAt"]
+    },
+    "SellerOrder": {
+      "title": "SellerOrder",
+      "description": "Independent vendor fulfillment sub-order split from a parent checkout.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentOrderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "shippingAddress": { "type": "object" },
+        "items": { "type": "array" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "subtotalKobo": { "type": "integer" },
+        "shippingAllocationKobo": { "type": "integer" },
+        "commissionKobo": { "type": "integer" },
+        "netEarningsKobo": { "type": "integer" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded"] },
+        "fulfillmentStatus": { "type": "string", "enum": ["pending", "processing", "ready_for_dispatch", "shipped", "in_transit", "out_for_delivery", "delivered", "delivery_failed", "returned", "cancelled"] },
+        "trackingNumber": { "type": "string", "maxLength": 120 },
+        "carrierName": { "type": "string", "maxLength": 80 },
+        "estimatedDelivery": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "parentOrderId", "orderNumber", "customerId", "sellerId", "sellerOwnerId", "items", "currency", "subtotalKobo", "commissionKobo", "netEarningsKobo", "paymentStatus", "fulfillmentStatus", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payment gateway verification and transaction record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["paystack", "flutterwave"] },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "amountKobo": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "status": { "type": "string", "enum": ["initialized", "verified", "failed", "refunded"] },
+        "gatewaySignature": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "customerId", "provider", "reference", "amountKobo", "currency", "status", "createdAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Immutable double-entry style marketplace financial ledger record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "sellerOrderId": { "type": "string", "maxLength": 128 },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "sellerOwnerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["customer_payment", "seller_gross_sale", "platform_commission", "payment_fee", "net_seller_earning", "refund", "payout", "adjustment"] },
+        "amountKobo": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "description": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "amountKobo", "currency", "description", "createdAt"]
+    },
+    "Payout": {
+      "title": "Payout",
+      "description": "Seller earnings withdrawal request and admin settlement record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerOwnerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerName": { "type": "string", "maxLength": 120 },
+        "amountKobo": { "type": "integer" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "bankName": { "type": "string", "maxLength": 100 },
+        "accountNumber": { "type": "string", "maxLength": 24 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["requested", "processing", "completed", "failed", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "sellerId", "sellerOwnerId", "amountKobo", "currency", "bankName", "accountNumber", "accountName", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review and 1-5 star rating.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "integer" },
+        "title": { "type": "string", "maxLength": 160 },
+        "comment": { "type": "string", "maxLength": 2000 },
+        "verifiedPurchase": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "flagged", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "sellerId", "userId", "userName", "rating", "title", "comment", "verifiedPurchase", "status", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Discount voucher rules managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "type": { "type": "string", "enum": ["fixed", "percentage"] },
+        "value": { "type": "integer" },
+        "minOrderKobo": { "type": "integer" },
+        "maxDiscountKobo": { "type": "integer" },
+        "scope": { "type": "string", "enum": ["platform", "seller", "category"] },
+        "sellerId": { "type": "string", "maxLength": 128 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "usageLimit": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "type", "value", "minOrderKobo", "scope", "isActive", "createdAt", "updatedAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Homepage banners and flash sales managed in Firebase by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "type": { "type": "string", "enum": ["banner", "flash_sale"] },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "targetCategory": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "discountPercent": { "type": "integer" },
+        "productIds": { "type": "array" },
+        "startsAt": { "type": "string", "format": "date-time" },
+        "endsAt": { "type": "string", "format": "date-time" },
+        "displayOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "type", "isActive", "displayOrder", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped in-app notification center entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["order", "payment", "seller", "moderation", "dispute", "system"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer or seller support ticket with interaction thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "responses": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Dispute": {
+      "title": "Dispute",
+      "description": "Order dispute between customer and seller adjudicated by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerOrderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sellerOwnerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "under_review", "resolved_refund", "resolved_released", "closed"] },
+        "resolutionNote": { "type": "string", "maxLength": 1000 },
+        "messages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "sellerOrderId", "customerId", "sellerOwnerId", "reason", "description", "status", "createdAt", "updatedAt"]
+    },
+    "CountryConfig": {
+      "title": "CountryConfig",
+      "description": "Regional market currency, shipping, and tax configuration.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "name": { "type": "string", "maxLength": 80 },
+        "currency": { "type": "string", "maxLength": 8 },
+        "symbol": { "type": "string", "maxLength": 8 },
+        "locale": { "type": "string", "maxLength": 16 },
+        "exchangeRateFromNgn": { "type": "number" },
+        "baseShippingKobo": { "type": "integer" },
+        "taxRateBps": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["code", "name", "currency", "symbol", "locale", "exchangeRateFromNgn", "baseShippingKobo", "taxRateBps", "isActive"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global marketplace configuration controlled by admins.",
+      "type": "object",
+      "properties": {
+        "marketplaceName": { "type": "string", "maxLength": 120 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "defaultCountry": { "type": "string", "maxLength": 4 },
+        "defaultCurrency": { "type": "string", "maxLength": 8 },
+        "defaultCommissionBps": { "type": "integer" },
+        "requireSellerApproval": { "type": "boolean" },
+        "requireProductModeration": { "type": "boolean" },
+        "paystackEnabled": { "type": "boolean" },
+        "flutterwaveEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["marketplaceName", "defaultCountry", "defaultCurrency", "defaultCommissionBps", "requireSellerApproval", "requireProductModeration", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetCollection": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription email record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Explicit trusted admin documents."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Public-safe user profile and role status."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-isolated PII profile."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/Address" },
+      "description": "Customer saved Nigerian & international addresses."
+    },
+    "/users/{userId}/cart/{itemId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Customer persisted shopping cart items."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Customer saved wishlist products."
+    },
+    "/sellerApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/SellerApplication" },
+      "description": "Vendor KYC onboarding applications."
+    },
+    "/sellers/{sellerId}": {
+      "schema": { "$ref": "#/entities/Seller" },
+      "description": "Approved vendor stores."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Hierarchical product categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Multi-vendor catalog listings."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Consolidated parent orders."
+    },
+    "/sellerOrders/{sellerOrderId}": {
+      "schema": { "$ref": "#/entities/SellerOrder" },
+      "description": "Vendor-scoped split fulfillment orders."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment verification records."
+    },
+    "/ledgerTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Immutable financial ledger entries."
+    },
+    "/payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/Payout" },
+      "description": "Seller settlement payout requests."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified product reviews and ratings."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Platform and seller discount vouchers."
+    },
+    "/promotions/{promotionId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Homepage promotional banners and flash sales."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/disputes/{disputeId}": {
+      "schema": { "$ref": "#/entities/Dispute" },
+      "description": "Order dispute cases."
+    },
+    "/countries/{countryId}": {
+      "schema": { "$ref": "#/entities/CountryConfig" },
+      "description": "Country currency and shipping config."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global marketplace configuration."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log."
+    },
+    "/newsletterSubscribers/{subId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscription records."
+    }
+  }
+}

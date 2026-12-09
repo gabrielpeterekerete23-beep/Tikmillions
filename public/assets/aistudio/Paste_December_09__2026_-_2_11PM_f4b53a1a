@@ -1,0 +1,1812 @@
+# MASTER PROMPT: BUILD A COMPLETE ALIEXPRESS-STYLE MULTI-VENDOR E-COMMERCE MARKETPLACE USING NEXT.JS AND FIREBASE
+
+## 1. PROJECT ROLE AND OBJECTIVE
+
+Act as a senior full-stack software architect, UI/UX designer, Firebase engineer, security engineer, payment integration specialist and DevOps engineer.
+
+Your task is to design, develop, implement, test and prepare a complete, production-ready multi-vendor e-commerce marketplace inspired by AliExpress.
+
+I do not want a static website, frontend prototype, landing page or demonstration application.
+
+I want a fully functional e-commerce platform with a working frontend, backend, database, authentication, seller management, administrator controls, shopping cart, checkout, payment integration, order processing, inventory management, shipping management and all necessary supporting functionality.
+
+The application must be ready for production deployment after the required external service credentials, business configurations and deployment settings have been supplied.
+
+Do not simply describe how the application should work. Actually build the application, create the necessary files, implement the features, connect the backend and test the functionality.
+
+If you encounter implementation limitations, explain them clearly and provide the appropriate implementation rather than pretending that a feature is complete.
+
+### Business model
+
+Build a full multi-vendor marketplace.
+
+The platform will allow:
+- Independent sellers to register and create stores.
+- Sellers to upload and manage products.
+- Customers to browse products from multiple sellers.
+- Customers to purchase products from different sellers in one checkout.
+- Sellers to independently process and fulfill their orders.
+- Administrators to manage the entire marketplace.
+- The platform to earn revenue through commissions on sales.
+
+### Target market
+
+Initial market: Nigeria.
+
+Future expansion: International markets.
+
+The application must be designed to support additional countries, currencies, payment gateways, languages, shipping providers and regional configurations without requiring a complete architectural rebuild.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+Use the following technologies.
+
+### Frontend
+- Next.js with App Router.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide React icons.
+- React Hook Form.
+- Zod validation.
+- Zustand for appropriate client-side state.
+- TanStack Query where useful for server-state management.
+
+### Backend
+- Firebase Authentication.
+- Cloud Firestore.
+- Firebase Storage.
+- Firebase Cloud Functions (TypeScript).
+- Firebase Admin SDK.
+- Firebase App Check.
+- Firebase Cloud Messaging.
+- Google Cloud Secret Manager.
+
+### Hosting and deployment
+- Firebase App Hosting or another officially supported Next.js deployment solution.
+- GitHub integration.
+- Separate development, staging and production environments.
+- Automated testing and deployment checks.
+
+### External integrations
+- Paystack as the primary Nigerian payment integration.
+- Flutterwave as an optional alternative payment integration.
+- Shipping-provider integrations through a replaceable adapter architecture.
+- Email notification provider.
+- SMS provider where necessary.
+
+Do not introduce unnecessary technologies or services that increase complexity without a clear benefit.
+
+Keep the architecture modular, maintainable, scalable and secure.
+
+---
+
+# 3. APPLICATION STRUCTURE
+
+Build one integrated marketplace with three major application interfaces.
+
+## A. CUSTOMER STOREFRONT
+
+Create a professional, modern and responsive e-commerce website.
+
+The storefront should have a premium international shopping marketplace appearance, inspired by AliExpress, Amazon and other established e-commerce platforms.
+
+Do not copy their logos, trademarks or exact interface designs.
+
+### Homepage
+
+Implement:
+
+1. Professional marketplace header.
+2. Marketplace logo and branding.
+3. Large product search bar.
+4. Product category navigation.
+5. Customer account and login access.
+6. Shopping cart with live item count.
+7. Wishlist access.
+8. Promotional banner carousel.
+9. Featured categories.
+10. Flash sales section.
+11. Trending products.
+12. Best-selling products.
+13. Recommended products.
+14. Recently viewed products.
+15. Featured sellers.
+16. Special promotional offers.
+17. Newsletter subscription.
+18. Comprehensive footer.
+
+The homepage must retrieve its content from Firebase.
+
+Administrators must be able to manage homepage banners, featured categories, promotional campaigns and featured products through the admin dashboard.
+
+Do not hardcode all homepage content.
+
+### Product categories
+
+Build a hierarchical category system.
+
+Examples:
+
+- Electronics.
+- Fashion.
+- Phones and accessories.
+- Computers.
+- Home and kitchen.
+- Beauty and personal care.
+- Sports and outdoors.
+- Automotive.
+- Toys and games.
+- Health and lifestyle.
+
+Administrators should be able to create, edit, reorder and deactivate categories.
+
+Support subcategories and category images.
+
+### Product listing pages
+
+Every category should have a dedicated product listing page.
+
+Implement:
+
+- Product grid.
+- Product image.
+- Product name.
+- Current price.
+- Previous price.
+- Discount percentage.
+- Product rating.
+- Number of reviews.
+- Seller/store name.
+- Stock availability.
+- Product badges.
+- Pagination or infinite loading.
+
+### Search functionality
+
+Build a functional product search system.
+
+Support:
+
+- Product name search.
+- Product description search.
+- Category search.
+- Brand search.
+- Seller/store search.
+- Price range filtering.
+- Rating filtering.
+- Availability filtering.
+- Sorting by price.
+- Sorting by popularity.
+- Sorting by newest.
+- Sorting by highest rated.
+
+Use Firestore for basic structured queries and integrate a dedicated search service when necessary for full-text and advanced search.
+
+Search results must come from actual product records.
+
+### Product detail page
+
+Every product should have its own SEO-friendly URL.
+
+Display:
+
+- Product name.
+- Product images gallery.
+- Image zoom.
+- Product description.
+- Product specifications.
+- Current price.
+- Previous price.
+- Discount.
+- Product variants.
+- Available colours.
+- Available sizes.
+- Available models.
+- Stock availability.
+- Quantity selector.
+- Seller information.
+- Seller rating.
+- Product reviews.
+- Shipping information.
+- Estimated delivery information.
+- Add to cart button.
+- Buy now button.
+- Add to wishlist button.
+- Related products.
+
+Product variants must be functional.
+
+For example, selecting a different phone model or clothing size must update the selected SKU, price, stock and availability where applicable.
+
+Prevent customers from purchasing unavailable variants.
+
+### Shopping cart
+
+Implement a fully functional shopping cart.
+
+Customers must be able to:
+
+- Add products.
+- Remove products.
+- Increase quantities.
+- Decrease quantities.
+- Select product variants.
+- View item subtotals.
+- View discounts.
+- View shipping estimates.
+- View the total.
+- Continue shopping.
+- Proceed to checkout.
+
+Persist carts appropriately for authenticated customers.
+
+Support guest carts and merge guest cart items after login, while validating current prices and inventory.
+
+The cart must support products belonging to different sellers.
+
+---
+
+# 4. CUSTOMER ACCOUNT SYSTEM
+
+Build a complete customer account area.
+
+### Authentication
+
+Implement:
+
+- Email and password registration.
+- Email and password login.
+- Google sign-in.
+- Phone verification where supported.
+- Forgot password.
+- Password reset.
+- Email verification.
+- Secure session management.
+- Logout.
+
+Use Firebase Authentication.
+
+### Customer dashboard
+
+Include:
+
+- Profile management.
+- Personal information.
+- Profile photo.
+- Address management.
+- Order history.
+- Order details.
+- Payment history.
+- Wishlist.
+- Recently viewed products.
+- Reviews.
+- Notifications.
+- Support tickets.
+- Dispute requests.
+- Account security settings.
+
+### Address management
+
+Customers should be able to save multiple addresses.
+
+For Nigeria, support:
+
+- Full name.
+- Phone number.
+- State.
+- Local Government Area.
+- City or town.
+- Street address.
+- Landmark.
+- Postal code where applicable.
+- Delivery instructions.
+
+Allow customers to designate a default delivery address.
+
+Do not assume every Nigerian address has a standard postal code.
+
+---
+
+# 5. SELLER REGISTRATION AND SELLER DASHBOARD
+
+Create a complete seller marketplace system.
+
+A registered customer should be able to apply to become a seller.
+
+However, sellers must be approved by administrators before they can publish products or receive orders.
+
+### Seller application
+
+Collect:
+
+- Applicant's full name.
+- Email.
+- Phone number.
+- Store name.
+- Store description.
+- Store category.
+- Business address.
+- Country.
+- State.
+- Identity verification details.
+- Required business documentation.
+- Bank or approved payout account details.
+
+Sensitive documents must be stored securely and must not be publicly accessible.
+
+Implement seller application statuses:
+
+- Pending.
+- Under review.
+- Approved.
+- Rejected.
+- Suspended.
+
+Send appropriate notifications when application statuses change.
+
+### Seller store
+
+Every approved seller should receive a dedicated store page.
+
+Include:
+
+- Store logo.
+- Store banner.
+- Store name.
+- Store description.
+- Seller rating.
+- Store reviews.
+- Products.
+- Product categories.
+- Store policies.
+- Contact/support option.
+- Store creation date.
+
+Generate unique store slugs.
+
+### Seller dashboard
+
+Create a professional seller dashboard with:
+
+1. Dashboard overview.
+2. Total sales.
+3. Total orders.
+4. Pending orders.
+5. Completed orders.
+6. Cancelled orders.
+7. Total revenue.
+8. Available earnings.
+9. Pending settlements.
+10. Product performance.
+11. Sales charts.
+12. Recent transactions.
+13. Notifications.
+
+### Product management
+
+Sellers must be able to:
+
+- Add products.
+- Edit products.
+- Delete or archive products.
+- Upload multiple product images.
+- Add product descriptions.
+- Select categories.
+- Add brands.
+- Add product specifications.
+- Add product variants.
+- Set product prices.
+- Set discounted prices.
+- Set stock quantities.
+- Set SKUs.
+- Manage product visibility.
+- View product approval status.
+
+Product images should be uploaded to Firebase Storage.
+
+Validate image types, file sizes and upload permissions.
+
+Implement product moderation.
+
+New products should be reviewed according to marketplace moderation settings before being published.
+
+### Inventory management
+
+Implement:
+
+- Stock tracking.
+- SKU tracking.
+- Variant-level stock.
+- Low-stock warnings.
+- Out-of-stock indicators.
+- Stock adjustment history.
+- Automatic stock deduction after confirmed payment.
+- Stock reservation during checkout.
+- Reservation expiry and release.
+- Concurrency-safe inventory updates.
+
+Prevent overselling when multiple customers attempt to purchase the same product simultaneously.
+
+### Seller order management
+
+Sellers must only see orders containing their own products.
+
+Allow sellers to:
+
+- View incoming orders.
+- View customer delivery information required for fulfillment.
+- Accept or process orders.
+- Mark orders as processing.
+- Mark orders as shipped.
+- Add tracking numbers.
+- Update fulfillment information.
+- Mark orders as ready for dispatch.
+- View completed orders.
+- Request support for disputed orders.
+
+Sellers must never be able to change payment confirmation or financial ledger entries directly.
+
+### Seller earnings and payouts
+
+Create an earnings dashboard showing:
+
+- Gross product sales.
+- Platform commission.
+- Payment fees.
+- Refunds.
+- Adjustments.
+- Net seller earnings.
+- Pending balance.
+- Available balance.
+- Payout history.
+
+Allow sellers to submit payout requests.
+
+Payouts must be controlled by backend functions and authorized finance administrators.
+
+Do not allow sellers to withdraw unearned or unavailable balances.
+
+---
+
+# 6. ADMINISTRATOR DASHBOARD
+
+Create a separate, protected administrator interface.
+
+Only users with authorized administrative permissions should access it.
+
+### Admin overview
+
+Display:
+
+- Total registered customers.
+- Total approved sellers.
+- Pending seller applications.
+- Total products.
+- Pending products.
+- Total orders.
+- Pending orders.
+- Completed orders.
+- Gross merchandise value.
+- Platform revenue.
+- Commission earnings.
+- Refund totals.
+- Pending payouts.
+- Recent transactions.
+- Sales charts.
+- Top-performing products.
+- Top-performing sellers.
+
+All dashboard statistics must come from actual database records and financial ledger calculations.
+
+Do not use fabricated analytics.
+
+### User management
+
+Administrators should be able to:
+
+- View customers.
+- Search customers.
+- View customer profiles.
+- Suspend accounts.
+- Reactivate accounts.
+- View customer order histories.
+- View account activity.
+
+### Seller management
+
+Administrators should be able to:
+
+- View all sellers.
+- Review seller applications.
+- Approve applications.
+- Reject applications.
+- Suspend sellers.
+- Reactivate sellers.
+- Verify submitted documents.
+- View seller performance.
+- View seller earnings.
+- View seller orders.
+- Manage seller commission plans.
+
+### Product moderation
+
+Administrators must be able to:
+
+- Review submitted products.
+- Approve products.
+- Reject products.
+- Request modifications.
+- Remove prohibited products.
+- Suspend listings.
+- View reported products.
+
+### Order management
+
+Administrators should have access to:
+
+- All parent orders.
+- All seller orders.
+- Customer details.
+- Seller details.
+- Payment information.
+- Fulfillment status.
+- Shipping details.
+- Refund history.
+- Dispute information.
+
+Allow authorized administrators to intervene in order disputes.
+
+### Category management
+
+Implement complete CRUD operations for:
+
+- Categories.
+- Subcategories.
+- Brands.
+- Product attributes.
+- Featured collections.
+
+### Platform settings
+
+Administrators should be able to configure:
+
+- Marketplace name.
+- Logo.
+- Branding.
+- Contact details.
+- Default currency.
+- Supported countries.
+- Supported currencies.
+- Platform commission.
+- Seller approval settings.
+- Product moderation settings.
+- Shipping settings.
+- Payment settings.
+- Tax settings.
+- Promotional settings.
+
+Sensitive settings must only be changed by appropriately authorized administrators.
+
+---
+
+# 7. MULTI-VENDOR ORDER ARCHITECTURE
+
+This is a critical requirement.
+
+The platform must support a single customer checkout containing products from multiple sellers.
+
+Example:
+
+A customer purchases:
+
+- Product A from Seller 1.
+- Product B from Seller 2.
+- Product C from Seller 3.
+
+The customer should complete one checkout.
+
+The system should create:
+
+1. One parent customer order.
+2. One independent seller order for Seller 1.
+3. One independent seller order for Seller 2.
+4. One independent seller order for Seller 3.
+
+Each seller must only receive the order containing their own products.
+
+Each seller order must have its own:
+
+- Order number.
+- Seller ID.
+- Items.
+- Subtotal.
+- Shipping allocation.
+- Fulfillment status.
+- Tracking information.
+- Delivery status.
+- Seller earnings calculation.
+
+The parent order must aggregate all seller orders and provide the customer with a consolidated order experience.
+
+A seller shipping their products must not automatically mark another seller's products as shipped.
+
+Support partial fulfillment and partial delivery.
+
+---
+
+# 8. PAYMENT INTEGRATION
+
+Implement a proper payment architecture.
+
+### Primary gateway: Paystack
+
+Integrate Paystack for Nigerian payments.
+
+Support available payment methods based on the merchant account and provider configuration.
+
+### Secondary gateway: Flutterwave
+
+Design the application so Flutterwave can be enabled as an alternative payment provider.
+
+### Payment workflow
+
+1. Customer proceeds to checkout.
+2. Backend retrieves current product prices.
+3. Backend verifies stock availability.
+4. Backend calculates product totals.
+5. Backend calculates shipping.
+6. Backend calculates applicable discounts and taxes.
+7. Backend calculates platform commission.
+8. Backend creates pending parent and seller orders.
+9. Backend initializes the payment with the selected provider.
+10. Customer completes payment.
+11. Provider sends a webhook.
+12. Backend verifies webhook authenticity.
+13. Backend verifies the payment directly with the provider.
+14. Backend checks amount, currency and transaction reference.
+15. Backend processes the payment idempotently.
+16. Backend records financial transactions.
+17. Backend confirms the order.
+18. Backend updates inventory.
+19. Backend notifies customers and sellers.
+
+### Payment security
+
+Never trust payment information received from the frontend.
+
+Never allow customers to manually set:
+
+- Payment status.
+- Order total.
+- Seller commission.
+- Seller earnings.
+- Refund status.
+- Payout status.
+
+All sensitive financial operations must happen on the backend.
+
+Implement:
+
+- Webhook signature verification.
+- Transaction reference validation.
+- Duplicate webhook protection.
+- Idempotency.
+- Payment reconciliation.
+- Failed payment handling.
+- Expired payment handling.
+- Refund handling.
+- Transaction logging.
+
+### Financial ledger
+
+Build a proper immutable financial ledger.
+
+Track:
+
+- Customer payments.
+- Seller gross sales.
+- Platform commissions.
+- Payment processing fees.
+- Refunds.
+- Chargebacks.
+- Seller earnings.
+- Seller settlements.
+- Payouts.
+- Adjustments.
+
+Use integer amounts in the smallest currency unit, such as kobo for NGN.
+
+Every financial movement should have a corresponding auditable ledger entry.
+
+Implement accounting consistency checks.
+
+Do not allow ordinary application users to edit or delete ledger records.
+
+### Seller settlement
+
+Create a configurable seller settlement system.
+
+Support:
+
+- Pending settlement.
+- Available balance.
+- Payout requested.
+- Payout processing.
+- Payout completed.
+- Payout failed.
+
+Design the system around approved payment provider settlement arrangements and applicable legal requirements.
+
+Do not assume the platform can legally hold customer funds or operate an escrow service without the required approvals.
+
+Do not expose live payment credentials in frontend code.
+
+If provider credentials are missing, build the integration using test-mode configuration and clearly document the remaining setup steps.
+
+---
+
+# 9. SHIPPING AND DELIVERY SYSTEM
+
+Build a shipping module that can initially operate with manual shipment management and later integrate with logistics APIs.
+
+### Shipping functionality
+
+- Customer delivery addresses.
+- Seller-specific fulfillment.
+- Shipping fee calculation.
+- Delivery method selection.
+- Tracking number management.
+- Shipment creation.
+- Delivery status updates.
+- Estimated delivery information.
+- Shipment history.
+- Delivery confirmation.
+- Failed delivery handling.
+
+### Shipping statuses
+
+- Pending.
+- Processing.
+- Ready for dispatch.
+- Shipped.
+- In transit.
+- Out for delivery.
+- Delivered.
+- Delivery failed.
+- Returned.
+
+Implement a shipping provider adapter so new providers can be integrated without changing core order logic.
+
+For the initial Nigerian launch, support manual shipping configuration and tracking updates.
+
+Do not fabricate live carrier tracking.
+
+---
+
+# 10. PRODUCT REVIEWS AND RATINGS
+
+Build a complete review system.
+
+Customers who have purchased products should be able to:
+
+- Rate products from one to five stars.
+- Write reviews.
+- Upload review photographs.
+- Edit eligible reviews.
+- Report inappropriate reviews.
+
+Implement verified-purchase badges.
+
+Only eligible customers should be able to create verified purchase reviews.
+
+Calculate aggregate product ratings using backend-controlled updates.
+
+Sellers should be able to view customer feedback but must not manipulate reviews or ratings.
+
+Administrators should have review moderation controls.
+
+---
+
+# 11. WISHLIST, COUPONS AND PROMOTIONS
+
+### Wishlist
+
+Customers can:
+
+- Add products.
+- Remove products.
+- View saved products.
+- Move products to cart.
+
+### Coupon system
+
+Support:
+
+- Fixed discounts.
+- Percentage discounts.
+- Minimum order values.
+- Maximum discount values.
+- Start and expiry dates.
+- Usage limits.
+- Customer-specific coupons.
+- Seller-specific coupons.
+- Platform-wide coupons.
+- Category-specific discounts.
+
+All coupon validation and discount calculations must happen on the backend.
+
+### Flash sales
+
+Build promotional campaigns with:
+
+- Campaign name.
+- Start date.
+- End date.
+- Selected products.
+- Discount percentages.
+- Promotional banners.
+- Product stock limits.
+
+Display countdown timers based on real campaign dates.
+
+Do not display expired promotions as active.
+
+---
+
+# 12. NOTIFICATIONS AND COMMUNICATION
+
+Implement notifications through Firebase Cloud Messaging and an email service.
+
+### Customer notifications
+
+- Account registration.
+- Email verification.
+- Order confirmation.
+- Payment confirmation.
+- Shipment updates.
+- Delivery confirmation.
+- Refund updates.
+- Dispute updates.
+- Promotional notifications.
+
+### Seller notifications
+
+- Seller application approval.
+- New order.
+- Payment confirmation.
+- Low inventory.
+- Product approval.
+- Product rejection.
+- Payout status.
+- Customer complaint.
+
+### Admin notifications
+
+- New seller application.
+- New dispute.
+- Refund request.
+- Suspicious transactions.
+- Payout requests.
+- Reported products.
+
+Build an in-app notification centre with read/unread states.
+
+Do not expose one customer's notifications to another customer.
+
+---
+
+# 13. CUSTOMER SUPPORT AND DISPUTE MANAGEMENT
+
+Build a complete support system.
+
+Customers should be able to:
+
+- Submit support tickets.
+- Select an order.
+- Describe their problem.
+- Upload evidence.
+- View ticket status.
+- Respond to support staff.
+
+Sellers should be able to:
+
+- View assigned disputes.
+- Respond to complaints.
+- Upload shipping evidence.
+- Communicate with support.
+
+Administrators should be able to:
+
+- Assign support agents.
+- Review disputes.
+- Review uploaded evidence.
+- Communicate with customers and sellers.
+- Approve eligible refunds.
+- Resolve cases.
+- Record resolution reasons.
+
+Maintain a complete history of support interactions.
+
+---
+
+# 14. FIRESTORE DATABASE ARCHITECTURE
+
+Create a properly structured Firestore database.
+
+Use collections and subcollections where appropriate.
+
+Implement at least the following:
+
+users/
+sellerApplications/
+sellers/
+products/
+categories/
+brands/
+carts/
+wishlists/
+orders/
+sellerOrders/
+payments/
+refunds/
+payouts/
+ledgerAccounts/
+ledgerTransactions/
+inventoryReservations/
+inventoryMovements/
+reviews/
+coupons/
+promotions/
+shipments/
+notifications/
+supportTickets/
+disputes/
+countries/
+platformSettings/
+auditLogs/
+
+### Database requirements
+
+- Use unique document IDs.
+- Use server timestamps.
+- Use proper document references.
+- Implement pagination.
+- Create necessary Firestore composite indexes.
+- Avoid unnecessarily large documents.
+- Avoid unbounded arrays.
+- Design for efficient reads and writes.
+- Avoid excessive document contention.
+- Implement transactions and batched writes where appropriate.
+- Maintain immutable order snapshots.
+- Maintain historical financial records.
+- Use country and currency configuration.
+- Include createdAt and updatedAt fields where appropriate.
+
+Create a database schema document explaining every collection, field, relationship and permission.
+
+---
+
+# 15. SECURITY ARCHITECTURE
+
+Security is a mandatory part of this application.
+
+Implement comprehensive security measures.
+
+### Authentication security
+
+- Firebase Authentication.
+- Email verification.
+- Secure password reset.
+- Appropriate session management.
+- Protected application routes.
+- Role-based authorization.
+- Secure administrator authentication.
+
+### Authorization
+
+Use Firebase custom claims for privileged roles.
+
+Implement roles:
+
+- customer
+- seller
+- support
+- admin
+- super_admin
+
+Do not allow users to modify their own privileged roles.
+
+Role assignment must only be possible through trusted backend operations.
+
+### Firestore security
+
+Write complete Firestore Security Rules.
+
+Rules must enforce:
+
+- Authentication.
+- Record ownership.
+- Seller ownership.
+- Role-based access.
+- Customer order privacy.
+- Seller order isolation.
+- Protected financial records.
+- Restricted administrative operations.
+
+### Storage security
+
+Implement Firebase Storage Security Rules.
+
+Restrict access to:
+
+- Seller documents.
+- Customer documents.
+- Product images.
+- Review images.
+- Dispute evidence.
+
+Public product images may be accessible to customers.
+
+Private identity documents and sensitive files must never be publicly readable.
+
+Validate uploaded file sizes and MIME types.
+
+### Backend security
+
+- Use Firebase Admin SDK on the server only.
+- Never expose service account credentials.
+- Store payment secrets in Google Secret Manager.
+- Verify webhook signatures.
+- Validate every request.
+- Implement rate limiting.
+- Implement Firebase App Check.
+- Use least-privilege IAM permissions.
+- Log sensitive administrative operations.
+- Protect against duplicate financial requests.
+
+IMPORTANT: Firebase Admin SDK bypasses Firestore Security Rules. Therefore, every privileged backend function must perform its own authentication and authorization checks.
+
+Do not rely on frontend route protection as a security mechanism.
+
+---
+
+# 16. DESIGN AND USER EXPERIENCE
+
+The website must have a polished, professional, modern international marketplace design.
+
+### Design direction
+
+Use an attractive e-commerce design inspired by established shopping platforms.
+
+The interface should be:
+
+- Modern.
+- Clean.
+- Professional.
+- Easy to navigate.
+- Responsive.
+- Fast.
+- Visually consistent.
+- Accessible.
+
+### Visual design
+
+Use:
+
+- A professional marketplace colour palette.
+- Clear typography.
+- Consistent spacing.
+- Modern product cards.
+- Attractive product images.
+- Professional dashboard layouts.
+- Clear navigation.
+- Subtle animations.
+- Smooth transitions.
+- Skeleton loading states.
+- Empty states.
+- Error states.
+- Success messages.
+- Confirmation dialogs.
+
+Do not overcrowd the interface.
+
+Avoid excessive gradients, unnecessary animations and oversized decorative elements.
+
+### Responsive design
+
+Support:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile phones.
+
+The customer storefront must be especially optimized for mobile users.
+
+Seller and administrator dashboards should also remain usable on smaller screens.
+
+### User experience requirements
+
+Every button must perform its intended action.
+
+Every form must validate input.
+
+Every navigation link must lead to the correct page.
+
+Every loading operation must display appropriate feedback.
+
+Every database operation must handle success and failure.
+
+Never create decorative buttons that do nothing.
+
+---
+
+# 17. INTERNATIONALIZATION AND CURRENCY SUPPORT
+
+The initial marketplace country is Nigeria.
+
+Default currency: NGN.
+
+Default locale: en-NG.
+
+Design a configurable regional system.
+
+Support future configurations for:
+
+- Ghana.
+- Kenya.
+- South Africa.
+- United States.
+- United Kingdom.
+- Other approved countries.
+
+Implement:
+
+- Currency formatting.
+- Currency conversion.
+- Country-specific checkout settings.
+- Country-specific payment methods.
+- Regional shipping settings.
+- Country-specific address formats.
+- Time zone handling.
+- Regional tax configuration.
+
+Do not hardcode the naira symbol throughout the application.
+
+Use a central currency and country configuration system.
+
+Store the original currency and amount for every transaction.
+
+Record exchange rates used for conversions.
+
+Do not assume that every payment provider supports every country.
+
+---
+
+# 18. SEARCH ENGINE OPTIMIZATION
+
+Implement SEO for public marketplace pages.
+
+Include:
+
+- SEO-friendly URLs.
+- Dynamic page titles.
+- Meta descriptions.
+- Open Graph metadata.
+- Product structured data.
+- Breadcrumbs.
+- Canonical URLs.
+- XML sitemap.
+- Robots.txt.
+- Product image alt text.
+- Category SEO metadata.
+- Seller store SEO metadata.
+
+Product pages should be accessible to search engines.
+
+Private account pages, checkout pages, seller dashboards and admin dashboards must not be publicly indexed.
+
+Optimize product images and page loading performance.
+
+---
+
+# 19. PERFORMANCE AND SCALABILITY
+
+The application should be designed for growth.
+
+Implement:
+
+- Server-side rendering where appropriate.
+- Static generation for suitable public pages.
+- Lazy loading.
+- Image optimization.
+- Firestore pagination.
+- Query optimization.
+- Caching where safe.
+- Efficient Firebase reads.
+- Proper indexing.
+- Background processing for non-critical tasks.
+- Error monitoring.
+
+Avoid fetching entire product collections.
+
+Do not create unnecessary real-time Firestore listeners.
+
+Use real-time updates only where they provide meaningful value.
+
+Prepare the application for increasing numbers of customers, sellers, products and orders.
+
+---
+
+# 20. ANALYTICS AND REPORTING
+
+Build reporting systems for administrators and sellers.
+
+### Admin analytics
+
+- Daily sales.
+- Weekly sales.
+- Monthly sales.
+- Annual sales.
+- Gross merchandise value.
+- Net platform revenue.
+- Commission revenue.
+- Refund totals.
+- Order volume.
+- Customer growth.
+- Seller growth.
+- Best-selling products.
+- Best-performing categories.
+- Top sellers.
+
+### Seller analytics
+
+- Daily sales.
+- Monthly sales.
+- Product performance.
+- Order volume.
+- Conversion indicators where available.
+- Inventory performance.
+- Earnings.
+- Payout history.
+
+All financial reports must reconcile with the financial ledger.
+
+Use appropriate date ranges and currency formatting.
+
+---
+
+# 21. TESTING REQUIREMENTS
+
+Do not consider the project complete simply because the pages render.
+
+Create a comprehensive automated testing system.
+
+Use:
+
+- Vitest for unit tests.
+- Playwright for end-to-end tests.
+- Firebase Emulator Suite for local Firebase testing.
+
+### Mandatory testing scenarios
+
+1. Customer registration.
+2. Customer login.
+3. Password reset.
+4. Seller registration.
+5. Seller approval.
+6. Seller product creation.
+7. Product moderation.
+8. Product search.
+9. Shopping cart.
+10. Product variant selection.
+11. Multi-vendor checkout.
+12. Payment initialization.
+13. Payment verification.
+14. Duplicate webhook prevention.
+15. Failed payment handling.
+16. Inventory reservation.
+17. Inventory release.
+18. Seller order isolation.
+19. Customer order privacy.
+20. Refund processing.
+21. Seller payout authorization.
+22. Admin role protection.
+23. Unauthorized API access.
+24. File upload validation.
+25. Mobile responsiveness.
+
+### Security testing
+
+Test that:
+
+- A seller cannot access another seller's data.
+- A customer cannot access another customer's orders.
+- A customer cannot modify prices.
+- A customer cannot confirm payment.
+- A seller cannot change commission records.
+- A seller cannot approve their own application.
+- A customer cannot assign themselves an admin role.
+- An unauthorized user cannot access admin APIs.
+- Sensitive documents cannot be accessed publicly.
+
+Create test reports and fix failing tests before declaring the application complete.
+
+---
+
+# 22. REQUIRED PROJECT FILES
+
+Create all necessary application files.
+
+The project should have a well-organized structure similar to:
+
+marketplace/
+│
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── (storefront)/
+│   │   ├── (auth)/
+│   │   ├── customer/
+│   │   ├── seller/
+│   │   ├── admin/
+│   │   └── api/
+│   │
+│   ├── components/
+│   ├── features/
+│   ├── hooks/
+│   ├── lib/
+│   │   ├── firebase/
+│   │   ├── payments/
+│   │   ├── permissions/
+│   │   └── validation/
+│   │
+│   ├── services/
+│   ├── schemas/
+│   ├── types/
+│   └── utils/
+│
+├── functions/
+├── tests/
+├── scripts/
+├── docs/
+│
+├── firestore.rules
+├── firestore.indexes.json
+├── storage.rules
+├── firebase.json
+├── .env.example
+├── package.json
+├── tsconfig.json
+├── next.config.ts
+└── README.md
+
+You may improve this structure where necessary.
+
+Create reusable components and avoid duplicating business logic.
+
+Use TypeScript interfaces and Zod schemas for important data models.
+
+---
+
+# 23. IMPLEMENTATION INSTRUCTIONS
+
+Follow these development instructions carefully.
+
+### Rule 1: Build the actual application
+
+Do not stop after generating a project plan, wireframe or homepage.
+
+Implement the actual application files and connect the features.
+
+### Rule 2: No fake functionality
+
+Do not create buttons, forms, dashboards or actions that appear functional but do nothing.
+
+Every implemented feature must perform its intended operation.
+
+### Rule 3: No fabricated backend data
+
+Do not display hardcoded statistics as if they came from the real marketplace.
+
+If sample products are necessary for development, clearly identify them as seed/demo data.
+
+Create a secure way to seed development data without contaminating production.
+
+### Rule 4: Real Firebase integration
+
+Connect the frontend to Firebase.
+
+Implement actual authentication, Firestore reads and writes, Storage uploads and backend operations.
+
+Do not use localStorage as a replacement for the main database.
+
+Client-side state may be used for temporary interface state and cart interactions, but persistent business data must be handled securely through the backend.
+
+### Rule 5: Complete validation
+
+Every form must have appropriate validation.
+
+Every server-side operation must validate incoming data.
+
+### Rule 6: Error handling
+
+Handle:
+
+- Network errors.
+- Authentication failures.
+- Permission errors.
+- Database failures.
+- Payment failures.
+- Invalid data.
+- Missing products.
+- Insufficient stock.
+- Expired sessions.
+
+Display understandable error messages to users.
+
+### Rule 7: Secure defaults
+
+Default to denying unauthorized access.
+
+Do not leave permissive Firestore or Storage rules in the production project.
+
+### Rule 8: Build in modules
+
+Implement the application in manageable modules.
+
+Keep all modules connected through shared types, services and database models.
+
+### Rule 9: Preserve existing work
+
+If a project already exists, inspect it before modifying files.
+
+Do not unnecessarily delete or replace existing functional components.
+
+### Rule 10: No premature completion
+
+Do not declare the project complete until the implemented functionality has been tested and outstanding deployment blockers have been documented.
+
+---
+
+# 24. DEVELOPMENT EXECUTION ORDER
+
+Implement the application in the following sequence.
+
+Do not attempt to generate every feature in one unstructured operation.
+
+## STAGE 1 – FOUNDATION
+
+- Initialize Next.js.
+- Configure TypeScript.
+- Configure Tailwind CSS.
+- Install shadcn/ui.
+- Configure Firebase.
+- Configure Firebase Authentication.
+- Configure Firebase Admin SDK.
+- Initialize Firestore.
+- Initialize Firebase Storage.
+- Create database schemas.
+- Create security rules.
+- Create environment variables.
+- Configure development tools.
+
+Deliverable: A functioning Next.js application connected to Firebase.
+
+## STAGE 2 – AUTHENTICATION AND PERMISSIONS
+
+- Customer registration.
+- Login.
+- Google authentication.
+- Password reset.
+- User profiles.
+- Role management.
+- Seller application.
+- Admin authorization.
+- Protected routes.
+
+Deliverable: Fully functional authentication and access-control system.
+
+## STAGE 3 – CUSTOMER STOREFRONT
+
+- Homepage.
+- Navigation.
+- Categories.
+- Product listing.
+- Product details.
+- Search.
+- Filters.
+- Shopping cart.
+- Wishlist.
+- Customer account.
+
+Deliverable: Fully functional shopping interface.
+
+## STAGE 4 – SELLER SYSTEM
+
+- Seller application.
+- Seller approval.
+- Store creation.
+- Product management.
+- Product image uploads.
+- Variants.
+- Inventory.
+- Seller dashboard.
+- Seller order management.
+- Seller analytics.
+
+Deliverable: Fully functional seller marketplace.
+
+## STAGE 5 – ORDER AND PAYMENT SYSTEM
+
+- Checkout.
+- Address management.
+- Multi-seller order splitting.
+- Payment initialization.
+- Payment verification.
+- Webhook integration.
+- Financial ledger.
+- Commission calculations.
+- Refunds.
+- Seller earnings.
+- Payout management.
+
+Deliverable: Complete marketplace transaction system.
+
+## STAGE 6 – ADMINISTRATOR SYSTEM
+
+- Admin dashboard.
+- User management.
+- Seller management.
+- Product moderation.
+- Category management.
+- Order management.
+- Financial reporting.
+- Refund management.
+- Dispute management.
+- Platform settings.
+
+Deliverable: Complete administrative control panel.
+
+## STAGE 7 – ADDITIONAL FEATURES
+
+- Reviews.
+- Ratings.
+- Coupons.
+- Flash sales.
+- Notifications.
+- Customer support.
+- Shipping management.
+- Analytics.
+- SEO.
+
+Deliverable: Fully featured marketplace.
+
+## STAGE 8 – TESTING AND DEPLOYMENT PREPARATION
+
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Security tests.
+- Mobile responsiveness tests.
+- Performance optimization.
+- Database index verification.
+- Deployment configuration.
+- Documentation.
+- Production readiness audit.
+
+Deliverable: A tested application prepared for deployment.
+
+---
+
+# 25. PRODUCTION DEPLOYMENT REQUIREMENTS
+
+Prepare the entire application for deployment.
+
+Create:
+
+1. Production environment configuration.
+2. Firebase project configuration.
+3. Firestore security rules.
+4. Firestore indexes.
+5. Storage security rules.
+6. Cloud Functions deployment configuration.
+7. Payment provider configuration.
+8. Secret management instructions.
+9. Hosting configuration.
+10. GitHub deployment workflow.
+11. Database backup instructions.
+12. Monitoring configuration.
+13. Error logging.
+14. Domain configuration instructions.
+15. Production launch checklist.
+
+Create a complete README explaining:
+
+- Project installation.
+- Dependencies.
+- Local development.
+- Firebase configuration.
+- Environment variables.
+- Database setup.
+- Security rules deployment.
+- Cloud Functions deployment.
+- Payment gateway setup.
+- Hosting deployment.
+- Testing.
+- Troubleshooting.
+
+### Environment variables
+
+Create an .env.example file containing all required variable names.
+
+Include appropriate variables for:
+
+- Firebase public configuration.
+- Firebase Admin configuration where applicable.
+- Payment provider configuration.
+- Search provider configuration.
+- Email provider configuration.
+- Application URLs.
+- Other external services.
+
+Never include actual production secrets in source code.
+
+Never commit real credentials to GitHub.
+
+### Production readiness checklist
+
+Before declaring the project ready, verify:
+
+- All essential pages work.
+- Authentication works.
+- Database operations work.
+- Product uploads work.
+- Seller registration works.
+- Admin permissions work.
+- Cart works.
+- Checkout works.
+- Payment test transactions work.
+- Payment webhooks work.
+- Multi-vendor orders work.
+- Inventory management works.
+- Security rules are deployed and tested.
+- All critical tests pass.
+- No critical runtime errors remain.
+- Production environment configuration is documented.
+
+Clearly identify features that still require external credentials, merchant approvals or manual configuration.
+
+Do not claim the site is live until it has actually been deployed and verified.
+
+---
+
+# 26. FINAL ACCEPTANCE CRITERIA
+
+The application will only be considered complete when the following user journeys work end to end.
+
+### Customer journey
+
+A customer can:
+
+1. Visit the website.
+2. Register an account.
+3. Log in.
+4. Browse products.
+5. Search for products.
+6. Open product details.
+7. Select product variants.
+8. Add products to cart.
+9. Add products from multiple sellers.
+10. Proceed to checkout.
+11. Add a delivery address.
+12. Select a payment method.
+13. Complete a test payment.
+14. Receive an order confirmation.
+15. View their order.
+16. Track each seller's fulfillment.
+17. Receive notifications.
+18. Review purchased products.
+
+### Seller journey
+
+A seller can:
+
+1. Register.
+2. Apply to become a seller.
+3. Submit required verification information.
+4. Receive approval.
+5. Create a store.
+6. Upload products.
+7. Manage product variants.
+8. Manage inventory.
+9. Receive customer orders.
+10. Process their orders.
+11. Add shipment tracking.
+12. View sales analytics.
+13. View earnings.
+14. Request an eligible payout.
+15. View payout history.
+
+### Administrator journey
+
+An administrator can:
+
+1. Log in securely.
+2. View platform analytics.
+3. Manage customers.
+4. Review seller applications.
+5. Approve sellers.
+6. Suspend sellers.
+7. Review products.
+8. Manage categories.
+9. Monitor orders.
+10. Monitor payments.
+11. Manage commissions.
+12. Review refunds.
+13. Manage seller payouts.
+14. Resolve disputes.
+15. Configure marketplace settings.
+16. Review audit logs.
+
+### Final technical requirement
+
+All these operations must be connected to the real Firebase backend.
+
+No essential functionality should depend on fake data, static mockups or frontend-only simulations.
+
+---
+
+# 27. HOW TO WORK WITH THIS PROMPT
+
+Begin by inspecting the current development environment and determining whether a project already exists.
+
+Then:
+
+1. Analyze the full requirements.
+2. Create a detailed implementation plan.
+3. Initialize the project.
+4. Implement Stage 1 completely.
+5. Test Stage 1.
+6. Continue through the remaining stages.
+7. Connect all application modules.
+8. Run the complete testing suite.
+9. Fix all critical errors.
+10. Prepare the final production deployment configuration.
+
+If you encounter context limits, continue from the last completed stage in subsequent development sessions.
+
+Maintain a DEVELOPMENT_PROGRESS.md file containing:
+
+- Completed stages.
+- Implemented features.
+- Remaining features.
+- Files created.
+- Outstanding errors.
+- Required credentials.
+- Tests completed.
+- Deployment blockers.
+
+Do not restart the project unnecessarily when continuing.
+
+If a service requires credentials, build the integration correctly, create configuration placeholders, provide setup instructions and continue with the other features.
+
+If an integration requires business verification or provider approval, clearly identify that dependency.
+
+Do not substitute an unavailable integration with a fake success response.
+
+### YOUR FIRST ACTION
+
+Start implementing the project.
+
+Do not respond with another high-level explanation of the architecture.
+
+Inspect the environment, initialize the Next.js and Firebase project, create the initial application structure, configure Firebase, implement authentication and permissions, and continue through the development stages.
+
+The final objective is a complete, secure, responsive, fully functional, production-ready Nigerian multi-vendor e-commerce marketplace that can be deployed and subsequently expanded internationally.
+
+**Build the actual application, not just a demonstration of what the application could look like.**

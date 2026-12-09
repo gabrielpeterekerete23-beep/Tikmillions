@@ -1,0 +1,52 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidImage() {
+      return request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isValidDoc() {
+      return request.resource.size <= 10 * 1024 * 1024 &&
+        request.resource.contentType.matches('(image/(jpeg|png|webp)|application/pdf)');
+    }
+
+    // Public product images uploaded by authenticated sellers
+    match /products/{sellerOwnerId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == sellerOwnerId && isValidImage();
+    }
+
+    // Public store branding (logos/banners)
+    match /stores/{sellerOwnerId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == sellerOwnerId && isValidImage();
+    }
+
+    // Review photographs uploaded by authenticated reviewers
+    match /reviews/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidImage();
+    }
+
+    // Private seller KYC verification documents (never publicly readable)
+    match /seller-kyc/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || (request.auth.token.email == 'tikmillions@gmail.com' && request.auth.token.email_verified == true));
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidDoc();
+    }
+
+    // Dispute evidence files (customer, seller, or admin only)
+    match /disputes/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || (request.auth.token.email == 'tikmillions@gmail.com' && request.auth.token.email_verified == true));
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidDoc();
+    }
+  }
+}
